@@ -5,9 +5,11 @@ A simple tool to generate RSS podcast feeds from local audio files and serve the
 ## Features
 
 - Generate RSS podcast feeds from MP3, M4A, OGG audio files
+- Recursive search through subfolders for audio files
 - Serve feeds and audio files via local HTTP server
 - Portable scripts that work from any directory
 - Automatic metadata extraction from audio files
+- Progress logging during feed generation
 
 ## Requirements
 
@@ -26,23 +28,27 @@ A simple tool to generate RSS podcast feeds from local audio files and serve the
    pip install feedgen mutagen
    ```
 
-2. Make scripts executable:
-   ```bash
-   chmod +x make-feed.sh serve.sh
-   ```
-
 ## Usage
 
 ### Generate a podcast feed
 
 ```bash
-/path/to/make-feed.sh
+./makefeed.py --name "My Podcast" --base-url "http://localhost:8000/" /path/to/audio/folder > feed.xml
 ```
 
-This script can be called from any directory containing audio files. It will:
-- Process all `*.m4a`, `*.mp3`, and `*.ogg` files in the script's directory
-- Generate a `feed.xml` file in your current working directory
-- Use the base URL `http://x15:8000/` (modify in script as needed)
+The script:
+- Takes a folder path and recursively searches for all `*.m4a`, `*.mp3`, and `*.ogg` files (including subfolders)
+- Outputs RSS feed XML to stdout
+- Shows progress by printing each processed file path to stderr
+- Preserves subfolder structure in URLs
+
+**Important:** Podcast clients like AntennaPod identify unique podcasts by the feed URL. Use different feed filenames for each audio folder to create separate podcast subscriptions:
+
+```bash
+# Different podcasts from different folders
+./makefeed.py --name "Podcast A" --base-url "http://localhost:8000/" /path/to/folder-a > podcast-a.xml
+./makefeed.py --name "Podcast B" --base-url "http://localhost:8000/" /path/to/folder-b > podcast-b.xml
+```
 
 ### Serve the feed and audio files
 
@@ -50,32 +56,32 @@ This script can be called from any directory containing audio files. It will:
 /path/to/serve.sh
 ```
 
-This script can also be called from any directory. It starts an HTTP server on port 8000 serving files from your current working directory.
-
-### Manual usage
-
-You can also use the Python script directly:
-
-```bash
-./makefeed.py --name "My Podcast" --base-url "http://localhost:8000/" *.mp3 > feed.xml
-```
+This script can be called from any directory. It starts an HTTP server on port 8000 serving files from your current working directory.
 
 ## Files
 
 - `makefeed.py` - Main Python script for generating RSS feeds
-- `make-feed.sh` - Convenience script to generate feed with predefined settings
 - `serve.sh` - Simple HTTP server for serving feeds and audio files
 - `deps.sh` - Dependency installation script
 
 ## Example Workflow
 
-1. Place your audio files (MP3, M4A, OGG) in any directory
-2. Navigate to that directory
-3. Run `/path/to/local-pod/make-feed.sh` to generate the feed
-4. Run `/path/to/local-pod/serve.sh` to start the server
+1. Place your audio files (MP3, M4A, OGG) in any directory (subfolders are supported)
+2. Navigate to where you want the `feed.xml` file created
+3. Generate the feed:
+   ```bash
+   /path/to/local-pod/makefeed.py --name "My Podcast" --base-url "http://localhost:8000/" /path/to/audio/folder > feed.xml
+   ```
+4. Start the server:
+   ```bash
+   /path/to/local-pod/serve.sh
+   ```
 5. Access your podcast feed at `http://localhost:8000/feed.xml`
 
-The scripts are designed to work from anywhere - they will find the audio files in the repo directory and output the feed to your current location.
+The tools are designed to work from anywhere:
+- `makefeed.py` recursively searches the specified folder for audio files
+- `serve.sh` serves files from your current working directory
+- Feed generation shows progress by listing each processed file
 
 ## License
 
